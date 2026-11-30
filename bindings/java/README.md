@@ -94,6 +94,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-radar>
 - **Docs** (guides, spec reference, cookbook): <https://radar.wickra.org>
+- **Java API page:** <https://radar.wickra.org/api/java>
 - **Runnable example:** [`examples/java/`](https://github.com/wickra-lib/wickra-radar/tree/main/examples/java)
 
 Wickra Radar ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any

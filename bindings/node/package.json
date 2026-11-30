@@ -21,7 +21,7 @@
   "bugs": {
     "url": "https://github.com/wickra-lib/wickra-radar/issues"
   },
-  "homepage": "https://github.com/wickra-lib/wickra-radar",
+  "homepage": "https://radar.wickra.org",
   "files": [
     "index.js",
     "index.d.ts",
