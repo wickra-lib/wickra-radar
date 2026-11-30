@@ -87,6 +87,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-radar>
 - **Docs** (guides, spec reference, cookbook): <https://radar.wickra.org>
+- **WebAssembly API page:** <https://radar.wickra.org/api/wasm>
 - **Runnable example:** [`examples/wasm/`](https://github.com/wickra-lib/wickra-radar/tree/main/examples/wasm)
 
 Wickra Radar ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
