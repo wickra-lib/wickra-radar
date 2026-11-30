@@ -14,7 +14,7 @@
     <Authors>kingchenc</Authors>
     <Description>The data-driven liquidation-cascade radar core for .NET over the Wickra C ABI: build a Radar from a spec, drive it with commands, read back a report of alerts.</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/wickra-lib/wickra-radar</PackageProjectUrl>
+    <PackageProjectUrl>https://radar.wickra.org</PackageProjectUrl>
     <RepositoryUrl>https://github.com/wickra-lib/wickra-radar</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>trading;liquidation;perpetuals;funding;finance;ffi;native</PackageTags>

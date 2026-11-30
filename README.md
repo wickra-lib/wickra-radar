@@ -33,6 +33,8 @@
 
 **Part of the [Wickra ecosystem](#ecosystem):** the same data-driven core and ten-language binding surface also power [wickra-exchange](https://github.com/wickra-lib/wickra-exchange), [wickra-backtest](https://github.com/wickra-lib/wickra-backtest), [wickra-terminal](https://github.com/wickra-lib/wickra-terminal) and 20 more — see [the full list](https://github.com/wickra-lib).
 
+**Site:** [radar.wickra.org](https://radar.wickra.org) — install per language, API pages, benchmarks · **Core docs:** [docs.wickra.org](https://docs.wickra.org) — the indicator catalogue the products share.
+
 Wickra Radar is one data-driven core, [`wickra-radar-core`](crates/radar-core): a serde
 `RadarSpec` is folded over a perp universe — open interest, funding, order-book
 and liquidation events — into a `RadarReport` of severity-scored `RadarAlert`s.
