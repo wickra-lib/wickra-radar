@@ -69,7 +69,7 @@ ETHUSDT    0.2588 [###       ]  funding_flip(0.0005)=1.0000
 
 ## Status
 
-**0.2.3 — the current release.** Five signals, in one scan or event by event. The command
+**0.2.4 — the current release.** Five signals, in one scan or event by event. The command
 line tool comes with `cargo install wickra-radar`; what is planned is in
 [ROADMAP.md](ROADMAP.md).
 

@@ -29,14 +29,14 @@ Maven:
 <dependency>
   <groupId>org.wickra</groupId>
   <artifactId>wickra-radar</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("org.wickra:wickra-radar:0.2.3")
+implementation("org.wickra:wickra-radar:0.2.4")
 ```
 
 One jar serves all platforms, with a scorer for each inside. Your own build of the scorer,
