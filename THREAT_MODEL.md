@@ -15,7 +15,7 @@ and WASM boundary.
   must always produce the same alert, in every language, and identically between
   the parallel and sequential builds.
 - The **host process** embedding a binding. Scanning must not be able to take it
-  down (panic across FFI, unbounded allocation) or read memory it should not.
+  down (a panic, an unbounded allocation) or read memory it should not.
 
 There is intentionally **no secret asset** — no API keys, no credentials, no order
 flow.
@@ -24,10 +24,10 @@ flow.
 
 - **Caller → core.** Everything arriving through `Radar::command` (spec, events,
   command) is untrusted and validated before use.
-- **Binding → C ABI hub.** The hub is the one place `unsafe` is allowed. It wraps
-  every call in `catch_unwind`, guards null pointers, and uses a length-out
-  buffer protocol so no panic or invalid pointer crosses into C / Go / C# / Java
-  / R.
+- **Binding → C ABI hub.** The hub is the one place `unsafe` is allowed. It checks for
+  null pointers and writes only into a buffer whose length it was told. With
+  `panic = "abort"` in the release profile a panic stops the process; it does not
+  unwind into C / Go / C# / Java / R.
 - **Exchange feed → events.** The perp derivative, order-book and liquidation
   streams sourced through `wickra-exchange` are public market data; they add a
   network read but no credentials or orders, and their contents are validated
@@ -36,8 +36,9 @@ flow.
 ## Guarantees the code is held to
 
 - `unsafe_code = "forbid"` workspace-wide; only `bindings/c` re-allows it locally.
-- No panic crosses the FFI boundary; errors are returned as JSON, never as an
-  abort.
+- Errors are answers: a spec, event or command that is wrong yields one as JSON. No
+  input may make the core panic, since that would end the host; three fuzz targets run
+  against it in CI.
 - Parsing is bounded and total — a hostile spec or event stream yields an error,
   not an unbounded allocation or a hang.
 - The scan is deterministic: the same events and spec always yield the same
