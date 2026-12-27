@@ -11,42 +11,26 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **See liquidation cascades before they happen — for R. `install.packages("wickraradar", repos = "https://wickra-lib.r-universe.dev")` — over the C ABI via `.Call`, prebuilt library fetched on install.**
 
-R bindings for the `wickra-radar` data-driven core, over its C ABI hub (`.Call`).
-Build a radar from a spec JSON, drive it with command JSON, read back the report
-— the same protocol as the CLI and every other binding.
+Early warning as a statistic: five signals per perpetual, each scaled to between 0 and 1,
+and their weighted mean. What the weights should be is a question for your data.
 
 ## Install
-
-From r-universe:
 
 ```r
 install.packages("wickraradar", repos = "https://wickra-lib.r-universe.dev")
 ```
 
-The package's `configure` downloads the prebuilt C ABI library for this exact
-version from the GitHub release and bundles it, so an ordinary install needs
-nothing but a C toolchain (Rtools on Windows) for the thin `.Call` glue layer. To
-build against a local checkout instead, point it at the header and library with
-the environment variables below.
+Have R 4.1 or later and a C compiler ready, Rtools under Windows. The scorer is a library of
+its own that the installation takes from the release.
 
 ### Building from this repository (contributors)
 
-The package links the `wickra_radar` C ABI, located out-of-tree via two
-environment variables:
-
 ```bash
-# Build the C ABI shared library first.
 cargo build -p wickra-radar-c --release
-
-export WKRADAR_INC="$PWD/bindings/c/include"
-export WKRADAR_LIB="$PWD/target/release"
-# The loader must also find the shared library at run time:
-export LD_LIBRARY_PATH="$WKRADAR_LIB:$LD_LIBRARY_PATH"   # PATH on Windows
-
+export WKRADAR_INC="$PWD/bindings/c/include" WKRADAR_LIB="$PWD/target/release"   # nothing is taken from the release then
+export LD_LIBRARY_PATH="$WKRADAR_LIB:$LD_LIBRARY_PATH"                           # PATH on Windows
 R CMD INSTALL bindings/r
 Rscript bindings/r/tests/run_tests.R
 ```
@@ -73,35 +57,22 @@ cat(wkradar_version(), "\n")
 
 ### API
 
-| Function | Description |
-|----------|-------------|
-| `wkradar_new(spec_json)` | Build a radar from a spec JSON (errors on an invalid spec). |
-| `wkradar_command(radar, cmd_json)` | Apply a command JSON, return the response JSON. |
-| `wkradar_version()` | The library version. |
-
-Domain errors (a bad spec, an unknown command) come back in-band as
-`{"ok":false,"error":...}` JSON.
+Read with `jsonlite::fromJSON`, `alerts$factors` is a data frame with a column for each
+signal. `wkradar_new` stops with an error on a spec it cannot use; `wkradar_command` returns
+a string in any case, with `"ok":false` where something was wrong. The
+[commands](https://github.com/wickra-lib/wickra-radar/blob/main/docs/ARCHITECTURE.md#the-command-protocol)
+include `feed` for events one by one.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of R's native `.Call` interface over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-radar/blob/main/BENCHMARKS.md).
+About 3.8 ms in the core for 1 000 perps with 64 events each
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-radar/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-radar>
-- **Docs** (guides, spec reference, cookbook): <https://radar.wickra.org>
-- **Runnable example:** [`examples/r/`](https://github.com/wickra-lib/wickra-radar/tree/main/examples/r)
-
-Wickra Radar ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **R API page:** <https://radar.wickra.org/api/r>
+- **Example:** [`examples/r/scan.R`](https://github.com/wickra-lib/wickra-radar/blob/main/examples/r/scan.R)
+- **The weighted mean, written out:** [SCORING.md](https://github.com/wickra-lib/wickra-radar/blob/main/docs/SCORING.md#severity--the-weighted-mean)
 
 ## Security
 

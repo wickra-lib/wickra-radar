@@ -11,27 +11,16 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **See liquidation cascades before they happen — for Node.js. `npm install wickra-radar` — prebuilt native binary, no system dependencies.**
 
-Node.js bindings for
-[`wickra-radar-core`](https://github.com/wickra-lib/wickra-radar), built with
-[napi-rs]. The surface mirrors every other Wickra binding: build a `Radar` from
-a spec JSON, drive it with command JSONs, and read back the report.
+Behind a liquidation bot there are usually five WebSockets and a pile of `if`s. This keeps
+the WebSockets and replaces the `if`s by one number per perp, between 0 and 1.
 
 ## Install
 
 ```bash
-npm install wickra-radar
+npm install wickra-radar     # Node.js 22 or newer; x64 and arm64 on Linux, macOS and Windows
 ```
-
-The native addon ships as a prebuilt binary per platform (Linux, macOS,
-Windows — x64 and arm64), selected automatically through optional
-dependencies. There is nothing to compile.
-
-The right prebuilt native binary is pulled in automatically as an optional
-dependency for your platform.
 
 ### Building from this repository (contributors)
 
@@ -64,34 +53,26 @@ console.log(report.scanned, report.alerts[0].symbol); // 1 AAA
 
 ### Surface
 
-- **`new Radar(spec_json)`** builds a radar from a spec JSON (`""` or `"{}"` for
-  an empty handle whose spec is set later). Throws on a malformed spec.
-- **`radar.command(cmd_json)`** applies a command JSON (`set_spec`, `feed`,
-  `feed_batch`, `scan`, `alerts`, `reset`, `version`) and returns the response
-  JSON — a `RadarReport` for `scan`/`alerts`. Domain errors come back in-band as
-  `{"ok":false,"error":...}`.
-- **`radar.version()` / `version()`** return the library version.
+```js
+// In the message handler of a WebSocket: one event in, the current alerts out
+radar.command(JSON.stringify({ cmd: "feed", symbol: "AAA", event }));
+const { alerts } = JSON.parse(radar.command('{"cmd":"alerts"}'));
+```
+
+`new Radar("{}")` starts without signals and takes them by `set_spec`; it throws on a spec
+with a mistake. `command` does not throw for an odd event, it answers `{ ok: false, error }`.
+[All commands](https://github.com/wickra-lib/wickra-radar/blob/main/docs/ARCHITECTURE.md#the-command-protocol).
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of napi-rs, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-radar/blob/main/BENCHMARKS.md).
+A scan of 1 000 perps is about 3.7 ms on the event loop, one of 100 about 0.43
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-radar/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-radar>
-- **Docs** (guides, spec reference, cookbook): <https://radar.wickra.org>
-- **Runnable example:** [`examples/node/`](https://github.com/wickra-lib/wickra-radar/tree/main/examples/node)
-
-Wickra Radar ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Node.js API page:** <https://radar.wickra.org/api/node>
+- **Example:** [`examples/node/scan.js`](https://github.com/wickra-lib/wickra-radar/blob/main/examples/node/scan.js)
+- **Running it live:** [STREAMING.md](https://github.com/wickra-lib/wickra-radar/blob/main/docs/STREAMING.md#driving-a-live-radar)
 
 ## Security
 

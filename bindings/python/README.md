@@ -11,23 +11,16 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **See liquidation cascades before they happen — for Python. `pip install wickra-radar` — prebuilt wheels for Linux, macOS and Windows, nothing to compile.**
 
-Python bindings for [`wickra-radar-core`](https://github.com/wickra-lib/wickra-radar),
-built with [PyO3] and [maturin]. The surface mirrors every other Wickra binding:
-build a `Radar` from a spec JSON, drive it with command JSONs, and read back the
-report.
+Would the warning have come in time? Scan the hour before a crash from your recordings,
+change a weight, scan again. When the spec is good, the same file runs live.
 
 ## Install
 
 ```bash
-pip install wickra-radar
+pip install wickra-radar     # CPython 3.9 or newer, no dependencies
 ```
-
-Pre-built wheels ship for Linux, macOS and Windows — there is nothing to
-compile and no C library to track down.
 
 ### Building from this repository (contributors)
 
@@ -60,34 +53,24 @@ print(report["scanned"], report["alerts"][0]["symbol"])  # 1 AAA
 
 ### Surface
 
-- **`Radar(spec_json)`** builds a radar from a spec JSON (`""` or `"{}"` for an
-  empty handle whose spec is set later). Raises `ValueError` on a malformed spec.
-- **`radar.command(cmd_json)`** applies a command JSON (`set_spec`, `feed`,
-  `feed_batch`, `scan`, `alerts`, `reset`, `version`) and returns the response
-  JSON — a `RadarReport` for `scan`/`alerts`. Domain errors come back in-band as
-  `{"ok":false,"error":...}`.
-- **`Radar.version()`** returns the library version.
+`report["alerts"][0]["factors"]` holds the score of each signal, which is what you look at
+when you tune. `feed` and `alerts` take the place of `scan` for live events; they and the
+others are in
+[ARCHITECTURE.md](https://github.com/wickra-lib/wickra-radar/blob/main/docs/ARCHITECTURE.md#the-command-protocol).
+`Radar` raises `ValueError` for a wrong spec, a wrong event yields a dict with
+`"ok": False`.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of PyO3, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-radar/blob/main/BENCHMARKS.md).
+A thousand specs tried on a hundred perps are less than half a second of scanning, at about
+0.43 ms each
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-radar/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-radar>
-- **Docs** (guides, spec reference, cookbook): <https://radar.wickra.org>
-- **Runnable example:** [`examples/python/`](https://github.com/wickra-lib/wickra-radar/tree/main/examples/python)
-
-Wickra Radar ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Python API page:** <https://radar.wickra.org/api/python>
+- **Example:** [`examples/python/scan.py`](https://github.com/wickra-lib/wickra-radar/blob/main/examples/python/scan.py)
+- **What each parameter does:** [SIGNALS.md](https://github.com/wickra-lib/wickra-radar/blob/main/docs/SIGNALS.md)
 
 ## Security
 

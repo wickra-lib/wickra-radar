@@ -1,15 +1,13 @@
 # Wickra Radar examples — C#
 
-Runnable C# examples for the [Wickra Radar C# binding](../../bindings/csharp). The binding consumes the C ABI
-library through P/Invoke, so build it once before running anything:
+`Scan/Program.cs` watches the funding of one perp turn, through the
+[C# binding](../../bindings/csharp). Cargo builds the scorer that it loads:
 
 ```bash
 cargo build -p wickra-radar-c --release
 ```
 
 ## Run
-
-As the CI examples job runs it, from the repository root:
 
 ```bash
 dotnet run --project examples/csharp/Scan
@@ -19,4 +17,4 @@ dotnet run --project examples/csharp/Scan
 
 | Example | What it does |
 |---------|--------------|
-| `Scan/Program.cs` | A runnable .NET example: scan a perp universe through the binding. |
+| `Scan/Program.cs` | Reports `alerts: 1`. |

@@ -6,12 +6,12 @@
 
   <groupId>org.wickra</groupId>
   <artifactId>wickra-radar</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
   <packaging>jar</packaging>
 
   <name>wickra-radar</name>
   <description>The data-driven liquidation-cascade radar core for the JVM over the Wickra C ABI (FFM/Panama): build a Radar from a spec, drive it with commands, read back a report of alerts.</description>
-  <url>https://github.com/wickra-lib/wickra-radar</url>
+  <url>https://radar.wickra.org</url>
 
   <licenses>
     <license>

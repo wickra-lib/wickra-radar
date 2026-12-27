@@ -1,17 +1,16 @@
 # Wickra Radar examples — Go
 
-Runnable Go examples for the [Wickra Radar Go binding](../../bindings/go). The binding links against the
-prebuilt C ABI library, so build and stage it once before running anything:
+`main.go` is a radar without a feed: the events are written into the source and scanned by
+the [Go binding](../../bindings/go). The scorer to link with is not in this repository; make
+it and move it into place:
 
 ```bash
 cargo build -p wickra-radar-c --release
-mkdir -p bindings/go/lib/linux_amd64
+mkdir -p bindings/go/lib/linux_amd64      # the directory of your GOOS_GOARCH
 cp target/release/libwickra_radar.so bindings/go/lib/linux_amd64/
 ```
 
 ## Run
-
-As the CI examples job runs it, from the repository root:
 
 ```bash
 cd examples/go && go run .
@@ -21,4 +20,4 @@ cd examples/go && go run .
 
 | Example | What it does |
 |---------|--------------|
-| `main.go` | A runnable Go example: scan a perp universe through the binding. |
+| `main.go` | Prints one alert, on `AAA`. |

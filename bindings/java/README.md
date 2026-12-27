@@ -11,22 +11,15 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **See liquidation cascades before they happen — for Java. `org.wickra:wickra-radar` — prebuilt native library inside the jar, no JNI, no system dependencies.**
 
-JVM bindings for the `wickra-radar` data-driven core over its C ABI hub
-(FFM / Panama, `java.lang.foreign`). Build a `Radar` from a spec JSON, drive it
-with command JSON, read back the report — the same protocol as every other
-binding.
+Risk limits that react to the market and not only to the position: score every perp your
+desk trades, and let a high severity cut the size your order gateway accepts.
 
 ## Requirements
 
-- Java 22+ (the Foreign Function & Memory API is stable since 22).
-- Run with `--enable-native-access=ALL-UNNAMED`.
-- The native library (`wickra_radar`) must be resolvable — either on the library
-  path or via the `native.lib.dir` system property pointing at the directory
-  that holds `libwickra_radar.{so,dylib}` / `wickra_radar.dll`.
+The binding calls native code through the API that became final in Java 22, so use that or a
+later one and start it with `--enable-native-access=ALL-UNNAMED`.
 
 ## Install
 
@@ -36,18 +29,18 @@ Maven:
 <dependency>
   <groupId>org.wickra</groupId>
   <artifactId>wickra-radar</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("org.wickra:wickra-radar:0.2.3")
+implementation("org.wickra:wickra-radar:0.2.4")
 ```
 
-The native library ships prebuilt per platform inside the jar and is
-extracted automatically on first use. There is nothing to compile.
+One jar serves all platforms, with a scorer for each inside. Your own build of the scorer,
+from `cargo build -p wickra-radar-c`, takes its place with `-Dnative.lib.dir=target/debug`.
 
 ## Quick start
 
@@ -69,36 +62,23 @@ System.out.println(Radar.version());
 
 ### API
 
-| Member | Description |
-|--------|-------------|
-| `new Radar(String specJson)` | Build a radar from a spec JSON (throws `IllegalArgumentException` on an invalid spec). |
-| `String command(String cmdJson)` | Apply a command JSON, return the response JSON. |
-| `static String version()` | The library version. |
-| `close()` | Free the native handle (via `AutoCloseable`). |
-
-Domain errors (a bad spec, an unknown command) come back in-band as
-`{"ok":false,"error":...}` JSON, not as an exception.
+For a gateway use `feed` and `alerts` instead of `scan`; the seven commands stand in
+[ARCHITECTURE.md](https://github.com/wickra-lib/wickra-radar/blob/main/docs/ARCHITECTURE.md#the-command-protocol).
+`factors` in an alert gives the score of each signal, enough to write the reason into a log.
+Expect `IllegalArgumentException` from the constructor alone; an event it does not
+understand gives `"ok":false`.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of the Java Foreign Function & Memory API over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-radar/blob/main/BENCHMARKS.md).
+37 ms for 10 000 perps with 16 events each, 40 with 64, both in the core: it is the number
+of symbols that counts
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-radar/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-radar>
-- **Docs** (guides, spec reference, cookbook): <https://radar.wickra.org>
-- **Runnable example:** [`examples/java/`](https://github.com/wickra-lib/wickra-radar/tree/main/examples/java)
-
-Wickra Radar ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Java API page:** <https://radar.wickra.org/api/java>
+- **Example:** [`examples/java/Scan.java`](https://github.com/wickra-lib/wickra-radar/blob/main/examples/java/Scan.java)
+- **Scores in an alert:** [SCORING.md](https://github.com/wickra-lib/wickra-radar/blob/main/docs/SCORING.md#the-factors-map)
 
 ## Security
 

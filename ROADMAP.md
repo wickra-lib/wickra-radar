@@ -2,12 +2,13 @@
 
 `wickra-radar` is built out in phases, mirroring the proven structure of the
 Wickra exchange, backtester, terminal, screener and X-ray repos. Each phase lands
-as reviewed, CI-green pull requests. Status below is updated as phases complete.
+as reviewed, CI-green pull requests. Every phase below is released, except the
+optional `radar-tui` view of phase 2, which does not exist yet.
 
 ## Phases
 
 0. **Scaffold** — workspace, governance, supply-chain config, `.github`
-   scaffolding. *In progress.*
+   scaffolding.
 1. **`wickra-radar-core`** — the `RadarSpec`, the perp-universe fold (open interest,
    funding, order-book and liquidation events), the five signals, the weighted
    aggregation into a `RadarAlert`, and both modes (batch `scan` + streaming

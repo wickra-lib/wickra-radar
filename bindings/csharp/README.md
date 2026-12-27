@@ -11,27 +11,19 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **See liquidation cascades before they happen — for C#. `dotnet add package Wickra.Radar` — prebuilt native library, no system dependencies.**
 
-.NET bindings for [`wickra-radar`](https://github.com/wickra-lib/wickra-radar) over
-the C ABI hub, via source-generated P/Invoke. Build a `Radar` from a spec JSON,
-drive it with command JSON and read back alerts — the same protocol the CLI and
-every other binding speak, returning the same bytes.
+A hosted service that watches every perpetual and turns the light red before the cascade:
+feed it from your exchange client, poll the alerts, push the worst to the desk.
 
 ## Install
 
 ```bash
-dotnet add package Wickra.Radar
+dotnet add package Wickra.Radar     # .NET 8 or later
 ```
 
-The native library ships prebuilt per platform under `runtimes/<rid>/native/`,
-selected automatically. There is nothing to compile. Targets .NET 8 and later.
-
-Requires .NET 8+. The native library (`wickra_radar`) must be resolvable on the
-loader path — `PATH` on Windows, `LD_LIBRARY_PATH` on Linux, `DYLD_LIBRARY_PATH`
-on macOS — or beside the assembly, where the bundled resolver finds it.
+Nothing has to be put on a search path; the scoring library lies in the package, one for
+each platform.
 
 ## Quick start
 
@@ -47,44 +39,30 @@ const string spec = """
 
 using var radar = new Radar(spec);
 
-// One-shot: scan a whole universe of events at once.
-string report = radar.Command("""{"cmd":"scan","events":{"BTCUSDT":[ … ],"ETHUSDT":[ … ]}}""");
+// Feed events as they arrive ...
+radar.Command("""{"cmd":"feed","symbol":"BTCUSDT","event":{"kind":"derivatives","ts":1,"open_interest":100.0,"funding_rate":0.0004,"mark_price":60000.0}}""");
+radar.Command("""{"cmd":"feed","symbol":"BTCUSDT","event":{"kind":"derivatives","ts":2,"open_interest":101.0,"funding_rate":-0.0004,"mark_price":60000.0}}""");
 
-// Streaming: feed events as they arrive, then read the current alerts.
-radar.Command("""{"cmd":"feed","symbol":"BTCUSDT","event":{"kind":"derivatives","ts":1,"open_interest":100.0,"funding_rate":0.0001,"mark_price":60000.0}}""");
-string alerts = radar.Command("""{"cmd":"alerts"}""");
+// ... and read the alerts whenever you like.
+Console.WriteLine(radar.Command("""{"cmd":"alerts"}""")); // the funding of BTCUSDT flipped
 ```
 
-Both operating modes return the same report bytes for the same events: `scan`
-over a universe equals `feed` / `feed_batch` per symbol followed by `alerts`.
-The core pins this in Rust and the binding's test suite checks it across the
-committed golden corpus.
-
-Every `Command` call is executed exactly once. The C ABI's length-then-fill
-protocol needs two calls when the first buffer is too small, and the hub caches
-the response of a mutating command (`feed`, `feed_batch`) until it has been
-delivered, so a retry never feeds an event twice.
+A recording can be scored in one go with `scan` and its events by symbol; the report is the
+same, byte for byte. A spec that cannot be read ends in an `ArgumentException`, an event that
+cannot be read in an answer with `"ok":false`. For the other commands see
+[ARCHITECTURE.md](https://github.com/wickra-lib/wickra-radar/blob/main/docs/ARCHITECTURE.md#the-command-protocol).
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of `[LibraryImport]` P/Invoke over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-radar/blob/main/BENCHMARKS.md).
+About 3.7 ms in the core for 1 000 perps and all five signals
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-radar/blob/main/BENCHMARKS.md)), so
+the alerts can be read after every single event.
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-radar>
-- **Docs** (guides, spec reference, cookbook): <https://radar.wickra.org>
-- **Runnable example:** [`examples/csharp/`](https://github.com/wickra-lib/wickra-radar/tree/main/examples/csharp)
-
-Wickra Radar ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **C# API page:** <https://radar.wickra.org/api/csharp>
+- **A scan instead of a stream:** [`Program.cs`](https://github.com/wickra-lib/wickra-radar/blob/main/examples/csharp/Scan/Program.cs)
+- **How the severity comes about:** [SCORING.md](https://github.com/wickra-lib/wickra-radar/blob/main/docs/SCORING.md)
 
 ## Security
 

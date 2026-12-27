@@ -1,11 +1,12 @@
 # Wickra Radar examples — R
 
-Runnable R examples for the [Wickra Radar R binding](../../bindings/r). The package compiles a thin
-`.Call` glue layer against the C ABI library, so build the library and install
-the package first (the CI examples job does exactly this):
+`scan.R` scores two funding events with the [R package](../../bindings/r). These lines
+install it with a scorer built from the sources around you:
 
 ```bash
 cargo build -p wickra-radar-c --release
+export WKRADAR_INC="$PWD/bindings/c/include" WKRADAR_LIB="$PWD/target/release"
+export LD_LIBRARY_PATH="$WKRADAR_LIB:$LD_LIBRARY_PATH"     # on Windows: PATH
 R CMD INSTALL bindings/r
 ```
 
@@ -19,4 +20,4 @@ Rscript examples/r/scan.R
 
 | Example | What it does |
 |---------|--------------|
-| `scan.R` | A runnable R example: scan a perp universe through the binding. |
+| `scan.R` | Shows an alert as JSON, with its `factors`. |
