@@ -11,43 +11,28 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **See liquidation cascades before they happen — for Go. `go get github.com/wickra-lib/wickra-radar-go` — over the C ABI via cgo, prebuilt library bundled in the module.**
 
-[Wickra Radar](https://github.com/wickra-lib/wickra-radar) scans a universe of perpetuals for funding, open-interest and liquidation signals and aggregates them into an early-warning report. This package is the Go binding: it consumes the C ABI hub through cgo and exposes the `Radar` handle with the same JSON protocol as every other binding.
+A pager for funding and liquidations: let a small Go service read the public streams of an
+exchange, and have it wake somebody only when several signals agree on a symbol.
 
 ## Install
 
-Use the published **`wickra-radar-go`** module, which bundles the prebuilt C ABI
-library for every platform, so `go get` + `go build` works with no extra steps
-(a C compiler is still required, as the binding uses cgo):
-
 ```bash
-go get github.com/wickra-lib/wickra-radar-go
+go get github.com/wickra-lib/wickra-radar-go     # uses cgo, so install a C compiler too
 ```
 
-`wickra-radar-go` is generated from this directory by the release pipeline: it mirrors
-the Go sources, the vendored C ABI header (`include/wickra_radar.h`) and the prebuilt
-libraries under `lib/<goos>_<goarch>/`. On Linux/macOS the library path is baked
-in via rpath; on Windows the DLL must be discoverable at run time (next to the
-executable or on `PATH`).
+It links the scorer that the module carries for your platform. The Windows one,
+`wickra_radar.dll`, has to travel with the finished program.
 
 ### Building from this repository (contributors)
 
-This `bindings/go` directory is the development source. To build it directly,
-compile the C ABI hub and stage the library into the per-platform directory cgo
-links against:
-
 ```bash
 cargo build -p wickra-radar-c --release
-mkdir -p bindings/go/lib/linux_amd64                    # match your GOOS_GOARCH
-cp target/release/libwickra_radar.so    bindings/go/lib/linux_amd64/   # Linux
-cp target/release/libwickra_radar.dylib bindings/go/lib/darwin_arm64/  # macOS (arm64)
-cp target/release/wickra_radar.dll      bindings/go/lib/windows_amd64/ # Windows
+mkdir -p bindings/go/lib/linux_amd64      # the directory of your GOOS_GOARCH
+cp target/release/libwickra_radar.so bindings/go/lib/linux_amd64/
+cd bindings/go && go test ./...           # with the library on the loader path
 ```
-
-Then, with the library on the loader path, run `go test ./...` from this directory.
 
 ## Quick start
 
@@ -81,27 +66,21 @@ func main() {
 }
 ```
 
+In the service replace `scan` by `feed`, one event at a time, and `alerts`; the
+[commands](https://github.com/wickra-lib/wickra-radar/blob/main/docs/ARCHITECTURE.md#the-command-protocol)
+take the same events. `New` complains about a spec with an error. `Command` complains about
+an event in its answer, `"ok":false`, and returns nil.
+
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of cgo over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-radar/blob/main/BENCHMARKS.md).
+With 64 events on each of 10 000 perps, 640 000 in all, a scan takes about 40 ms in the core
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-radar/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-radar>
-- **Docs** (guides, spec reference, cookbook): <https://radar.wickra.org>
 - **Go API page:** <https://radar.wickra.org/api/go>
-- **Runnable example:** [`examples/go/`](https://github.com/wickra-lib/wickra-radar/tree/main/examples/go)
-
-Wickra Radar ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example:** [`examples/go/main.go`](https://github.com/wickra-lib/wickra-radar/blob/main/examples/go/main.go)
+- **Keeping false alarms down:** [SCORING.md](https://github.com/wickra-lib/wickra-radar/blob/main/docs/SCORING.md#tuning-threshold-and-limit)
 
 ## Security
 

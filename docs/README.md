@@ -1,26 +1,18 @@
 # Documentation
 
-The reference documentation for Wickra Radar lives at
-**[radar.wickra.org](https://radar.wickra.org)** — quickstarts, the API
-surface for every binding, and the guides.
+**[radar.wickra.org](https://radar.wickra.org)** takes you from the package to the first
+alert. These pages are for the time after it, when you ask why a perp scored 0.52:
 
-What stays here, beside the code, is the material that only makes sense next to
-the implementation and has to change in the same commit as it:
-
-- [`ARCHITECTURE.md`](ARCHITECTURE.md)
-- [`Cookbook.md`](Cookbook.md)
-- [`EVENTS.md`](EVENTS.md)
-- [`SCORING.md`](SCORING.md)
-- [`SIGNALS.md`](SIGNALS.md)
-- [`STREAMING.md`](STREAMING.md)
-
-The per-binding READMEs under `bindings/` describe each package as its registry
-page shows it.
+- [`SIGNALS.md`](SIGNALS.md) — the five signals, their formulas and parameters
+- [`SCORING.md`](SCORING.md) — weights, severity, threshold and limit
+- [`EVENTS.md`](EVENTS.md) — the kinds of event, and which signal needs which
+- [`STREAMING.md`](STREAMING.md) — feeding event by event, and why it equals a scan
+- [`Cookbook.md`](Cookbook.md) — commands and snippets
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — the pipeline, and the commands of a `Radar`
 
 ## Editing the docs
 
-The documentation site is a separate git repository at
-`https://github.com/wickra-lib/wickra-radar-site`. Open a pull request there to
-propose changes; the site is built with VitePress and deploys to
-`radar.wickra.org`. The files in this directory change in the same commit as
-the code they describe.
+Somebody's alarm depends on the numbers in `SIGNALS.md`. A pull request that alters a
+formula changes the page, the code and the reports in [`golden/`](../golden) together, and
+the changelog names the signal. The website is maintained in
+[wickra-radar-site](https://github.com/wickra-lib/wickra-radar-site).

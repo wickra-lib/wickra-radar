@@ -27,13 +27,9 @@
 
 **See liquidation cascades before they happen — open-interest, funding, order-book and liquidation signals scored across every perp in parallel.**
 
-> **▶ Live demos:** the backtester compiled to WebAssembly, an equity curve building bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)**;
-> one StrategySpec side by side in Python, Rust, JS and Go — **[playground.wickra.org](https://playground.wickra.org)**;
-> all 515 indicators of the core over a real Binance feed — **[live.wickra.org](https://live.wickra.org)**. Zero backend, all of them.
-
-**Part of the [Wickra ecosystem](#ecosystem):** the same data-driven core and ten-language binding surface also power [wickra-exchange](https://github.com/wickra-lib/wickra-exchange), [wickra-backtest](https://github.com/wickra-lib/wickra-backtest), [wickra-terminal](https://github.com/wickra-lib/wickra-terminal) and 20 more — see [the full list](https://github.com/wickra-lib).
-
-**Site:** [radar.wickra.org](https://radar.wickra.org) — install per language, API pages, benchmarks · **Core docs:** [docs.wickra.org](https://docs.wickra.org) — the indicator catalogue the products share.
+Your first alert, in the language you use, is at **[radar.wickra.org](https://radar.wickra.org)**;
+the formulas of the five signals are in [`docs/SIGNALS.md`](docs/SIGNALS.md). For indicators
+over price see [docs.wickra.org](https://docs.wickra.org).
 
 Wickra Radar is one data-driven core, [`wickra-radar-core`](crates/radar-core): a serde
 `RadarSpec` is folded over a perp universe — open interest, funding, order-book
@@ -64,18 +60,25 @@ cargo run -p wickra-radar -- --spec golden/specs/composite.json --stdin --format
 cargo run -p wickra-radar -- --spec golden/specs/composite.json --stdin < golden/events.json
 ```
 
+```text
+symbol   severity              signal
+SOLUSDT    0.5176 [#####     ]  oi_price_divergence(2,0.1)=1.0000
+ETHUSDT    0.2588 [###       ]  funding_flip(0.0005)=1.0000
+2 alert(s), 5 scanned
+```
+
 ## Status
 
-**0.2.3 — the current release.** The core, the CLI, all ten language bindings,
-the byte-exact golden corpus, property + fuzz tests, benchmarks and one runnable
-example per language are in place and green across the full CI matrix (10
-languages × 3 OS). Track progress in [ROADMAP.md](ROADMAP.md).
+**0.2.3 — the current release.** Five signals, in one scan or event by event. The command
+line tool comes with `cargo install wickra-radar`; what is planned is in
+[ROADMAP.md](ROADMAP.md).
 
 ## Documentation
 
-- [Architecture](ARCHITECTURE.md) — the core, the data-driven boundary, the binding surface.
-- Signal & spec reference and per-binding quickstarts under [`docs/`](docs); one runnable example per language under [`examples/`](examples).
-- [ROADMAP.md](ROADMAP.md) · [BENCHMARKS.md](BENCHMARKS.md) · [THREAT_MODEL.md](THREAT_MODEL.md) · [SECURITY.md](SECURITY.md).
+- [Architecture](ARCHITECTURE.md) — from an event to an alert.
+- [Signals](docs/SIGNALS.md) and [scoring](docs/SCORING.md) — what each parameter does, and how five scores become one severity.
+- [Events](docs/EVENTS.md) — what you have to feed in, per signal.
+- [Streaming](docs/STREAMING.md) and the [cookbook](docs/Cookbook.md) — for a radar that runs all day.
 
 ## Quickstart
 
@@ -122,8 +125,7 @@ symbol), never a partial float compare.
 
 ## Use in any language
 
-The same `Radar` handle — construct from a JSON spec, drive with
-`command(json) -> json`, read `version` — is reachable from every binding:
+Two events are enough to see a funding flip. In Python:
 
 ```python
 from wickra_radar import Radar
@@ -134,9 +136,12 @@ report = r.command('{"cmd":"scan","events":{"AAA":['
 # report is a JSON RadarReport: {"alerts":[{"symbol":"AAA","severity":1.0,...}],"scanned":1}
 ```
 
-The C ABI hub (`bindings/c`) backs C, C++, C#, Go, Java and R; Rust, Python,
-Node.js and WASM are native. See each `bindings/<lang>/README.md` and the runnable
-[`examples/`](examples).
+The same two events open the pages for [Node.js](bindings/node/README.md),
+[Python](bindings/python/README.md), [Go](bindings/go/README.md),
+[Java](bindings/java/README.md), [C#](bindings/csharp/README.md),
+[C and C++](bindings/c/README.md), [R](bindings/r/README.md) and
+[WebAssembly](bindings/wasm/README.md), each with its install line. Rust programs depend on
+`wickra-radar-core`.
 
 ## Project layout
 
@@ -160,8 +165,8 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo run -p wickra-radar -- --spec golden/specs/composite.json --stdin --format json < golden/events.json
 ```
 
-Each binding builds from its own directory — see the per-binding READMEs under
-`bindings/`.
+All bindings but Python, Node.js and WASM sit on the C library, which
+`cargo build -p wickra-radar-c --release` builds; their READMEs go on from there.
 
 ## Testing
 
@@ -173,67 +178,39 @@ Run the suites with the commands in
   stream and the command envelope. The golden fixtures in `golden/` are the
   anchor: the same `(spec, events)` pair must scan to the same report bytes
   here as in every binding.
-- **Every binding** asserts the *same* golden bytes. That is the whole
-  cross-language claim, so it is checked the same way in each one rather than
-  approximated per language: Python with pytest (and a plain runner on 3.9),
+- **Every binding** scans five symbols against the five specs of [`golden/`](golden) and
+  compares the reports byte by byte: Python with pytest (and a plain runner on 3.9),
   Node with `node --test`, WASM through the nodejs build, C and C++ through
   `ctest`, C# with `dotnet test`, Go with `go test`, Java with JUnit, and R
   with the shipped `tests/smoke.R` plus the repository's `run_tests.R`.
-- **Examples** — every example under `examples/` runs in CI and is held to the
-  version and the alerts it prints.
+- **Examples** — CI runs every program and looks for the alert on `AAA`; the script of
+  the web page is only parsed.
 - **Fuzz** — `fuzz/` holds libFuzzer targets over spec parsing, the command
   envelope and the scan; CI runs each for a short smoke.
 
 ## Requirements
 
-- **Rust 1.87+** — the workspace MSRV; the Node binding needs **Rust 1.88**.
-- **Python 3.9+** — the Python binding.
-- **Node 22+** — the Node binding.
-- **Go 1.23+** — the Go binding.
-- **Java 22+** — the Java binding.
-- **R 4.1+** — the R package.
-- **.NET 8+** — the C# binding.
-- A **C11 / C++17** compiler with CMake 3.15+ for the C and C++ examples.
-
-See each `bindings/<lang>/README.md` for the per-language build and install.
+The oldest versions supported: Python 3.9, Node.js 22, Go 1.23, Java 22, R 4.1, .NET 8. From
+source it takes Rust 1.87, 1.88 for the Node.js binding, and for the C and C++ examples
+a C11 / C++17 compiler with CMake 3.15.
 
 ## Benchmarks
 
-`crates/radar-bench` measures `scan` scaling by universe size and events per
-symbol, parallel vs sequential. See [BENCHMARKS.md](BENCHMARKS.md).
+All five signals over 1 000 perps take about 3.7 ms, over 10 000 about 37; four times the
+events per perp add next to nothing. Setup and table: [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Ecosystem
 
-Part of the [Wickra](https://github.com/wickra-lib/wickra) family — each one a
-data-driven core with a CLI and the same ten-language binding surface:
+An alert says that something is going on. To feed the radar, and to find out what it saw:
 
-- [**wickra**](https://github.com/wickra-lib/wickra) — main library (Rust core + Python / Node.js / WASM bindings + a C ABI for C / C++ / C# / Go / Java / R)
-- [**wickra-playground**](https://github.com/wickra-lib/wickra-playground) — a polyglot strategy playground: one StrategySpec live side by side in Python, Rust, JS and Go, entirely in the browser
-- [**wickra-exchange**](https://github.com/wickra-lib/wickra-exchange) — unified market-data + execution across ten crypto exchanges
-- [**wickra-backtest**](https://github.com/wickra-lib/wickra-backtest) — event-driven backtester over the Wickra core
-- [**wickra-terminal**](https://github.com/wickra-lib/wickra-terminal) — the trading terminal: a TUI and a browser renderer over the stack
-- [**wickra-screener**](https://github.com/wickra-lib/wickra-screener) — parallel multi-symbol screening over 495 streaming indicators
-- [**wickra-xray**](https://github.com/wickra-lib/wickra-xray) — market-microstructure explorer: footprint, order-book heatmap, liquidation map, funding/OI divergence
-- [**wickra-copilot**](https://github.com/wickra-lib/wickra-copilot) — local market copilot grounded in real order-book, liquidation and funding microstructure
-- [**wickra-shazam**](https://github.com/wickra-lib/wickra-shazam) — match an asset's current microstructure fingerprint against its entire history
-- [**wickra-benchmark**](https://github.com/wickra-lib/wickra-benchmark) — reproducible, golden-verified benchmark suite — recompute any (strategy, dataset, report) in ten languages and confirm it byte-for-byte
-- [**wickra-strategy-ci**](https://github.com/wickra-lib/wickra-strategy-ci) — Jest for trading strategies: golden-pin the report, catch regressions in CI, property-test against fuzzed data
-- [**wickra-verify**](https://github.com/wickra-lib/wickra-verify) — confirm or refute a claimed backtest report against its strategy and data, in ten languages
-- [**wickra-proof**](https://github.com/wickra-lib/wickra-proof) — Proof-of-Backtest: deterministic (spec, data) → report + blake3 hash, recomputable byte-for-byte in ten languages
-- [**wickra-zk**](https://github.com/wickra-lib/wickra-zk) — prove a backtest zero-knowledge — on-chain-verifiable performance without revealing the data or the strategy
-- [**wickra-impact**](https://github.com/wickra-lib/wickra-impact) — the backtester that knows you would have moved the market: agent-based fills on the real historical L2 order book
-- [**wickra-darwin**](https://github.com/wickra-lib/wickra-darwin) — evolutionary strategy search at millions of backtests per second, mutating and crossing JSON specs across the 495-indicator space
-- [**wickra-gym**](https://github.com/wickra-lib/wickra-gym) — a Gymnasium-compatible, microstructure-aware backtest environment with O(1) steps for deterministic RL rollouts
-- [**wickra-feature-store**](https://github.com/wickra-lib/wickra-feature-store) — OHLCV and microstructure streams into ML-ready feature matrices over 495 O(1) streaming indicators
-- [**wickra-genome**](https://github.com/wickra-lib/wickra-genome) — a vector database of the whole market: every asset a 495-dim live vector, for similarity search, clustering and anomaly detection
-- [**wickra-timemachine**](https://github.com/wickra-lib/wickra-timemachine) — scrub the whole market like a video — every symbol, full order book, rewound to any moment via deterministic re-fold
-- [**wickra-synth**](https://github.com/wickra-lib/wickra-synth) — deterministic synthetic market microstructure: OHLCV, order book, trades and funding from a single seed
-- [**wickra-compile**](https://github.com/wickra-lib/wickra-compile) — compile a strategy spec into a standalone deployable: a WASM module, a self-contained binary, or a `no_std` artifact
-- [**wickra-embed**](https://github.com/wickra-lib/wickra-embed) — allocation-free, `no_std` streaming indicators for bare-metal and HFT, byte-for-byte identical to the core
-- [**wickra-pico**](https://github.com/wickra-lib/wickra-pico) — the O(1) indicator core running bare-metal on a $5 Raspberry Pi Pico — the LED blinks on the EMA cross
+- [**wickra-exchange**](https://github.com/wickra-lib/wickra-exchange) — funding, open
+  interest, books and liquidations from ten exchanges.
+- [**wickra-copilot**](https://github.com/wickra-lib/wickra-copilot) — the facts behind a
+  move as sentences, for you or for a language model.
+- [**wickra-xray**](https://github.com/wickra-lib/wickra-xray) — the liquidation map and
+  the divergence of one symbol, drawn.
 
-Docs at [docs.wickra.org](https://docs.wickra.org); the marketing site and
-in-browser demo at [wickra.org](https://wickra.org).
+For the whole family see [github.com/wickra-lib](https://github.com/wickra-lib).
 
 ## Contributing
 

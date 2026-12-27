@@ -1,25 +1,26 @@
 # Wickra Radar examples — Java
 
-Runnable Java examples for the [Wickra Radar Java binding](../../bindings/java). The binding reaches the C ABI
-through the Foreign Function & Memory API (JDK 22+), so build the library once
-and point the JVM at it with `-Dnative.lib.dir`:
+`Scan.java` sends a spec and two events to the [Java binding](../../bindings/java). First
+build what it runs on:
 
 ```bash
 cargo build -p wickra-radar-c --release
+mvn -f bindings/java/pom.xml -q package -DskipTests
 ```
 
 ## Run
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
-mvn -f bindings/java/pom.xml -q package -DskipTests
 javac -cp bindings/java/target/classes examples/java/Scan.java -d examples/java/out
-java --enable-native-access=ALL-UNNAMED  -Dnative.lib.dir="$PWD/target/release"  -cp "bindings/java/target/classes:examples/java/out" Scan
+java --enable-native-access=ALL-UNNAMED -Dnative.lib.dir="$PWD/target/release" \
+     -cp "bindings/java/target/classes:examples/java/out" Scan
 ```
+
+If you are on Windows, write `;` where the class path has a `:`. `native.lib.dir` is there
+because the classes come from the checkout and not from the jar.
 
 ## The examples
 
 | Example | What it does |
 |---------|--------------|
-| `Scan.java` | A runnable Java example: scan a perp universe through the binding. |
+| `Scan.java` | Prints the report with its one alert. |

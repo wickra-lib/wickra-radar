@@ -11,39 +11,28 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **See liquidation cascades before they happen — for WASM. `npm install wickra-radar-wasm` — pure WebAssembly, runs anywhere a modern JS engine does.**
 
-WASM bindings for the `wickra-radar` data-driven core, compiled to WebAssembly
-with wasm-bindgen. Build a `Radar` from a spec JSON, drive it with command JSON,
-read back the report — the same protocol as every other binding, running in the
-browser.
-
-The core is built with `--no-default-features`, so the scan folds
-**sequentially** (no rayon thread pool in the browser sandbox) and byte-identical
-to the native parallel build.
+A heat map of the perp market in a browser tab: public WebSockets bring the events, this
+module scores them, and the tiles take their colour from the severity. The tab scores perp
+after perp on one thread and arrives at the numbers a server would.
 
 ## Install
 
 ```bash
-npm install wickra-radar-wasm
+npm install wickra-radar-wasm     # wasm-pack's bundler build, for Vite or webpack
 ```
 
 ### Building from this repository (contributors)
 
 ```bash
-wasm-pack build --target web
+wasm-pack build --target web      # into pkg/; its init() is awaited by the page itself
 ```
-
-This emits `pkg/` with the `.wasm` module and JS glue.
 
 ## Quick start
 
 ```js
-import init, { Radar, version } from "wickra-radar-wasm";
-
-await init();
+import { Radar, version } from "wickra-radar-wasm";
 
 const spec = JSON.stringify({
   symbols: ["AAA"],
@@ -66,33 +55,22 @@ console.log(version());
 
 ### API
 
-| Member | Description |
-|--------|-------------|
-| `new Radar(specJson)` | Build a radar from a spec JSON (throws on an invalid spec). |
-| `radar.command(cmdJson)` | Apply a command JSON, return the response JSON. |
-| `radar.version()` / `version()` | The library version. |
+For the WebSockets use `feed`, and read `alerts` once per frame; both are among the
+[seven commands](https://github.com/wickra-lib/wickra-radar/blob/main/docs/ARCHITECTURE.md#the-command-protocol).
+A mistake in the spec throws, one in an event gives `{ ok: false, error }`. Call
+`radar.free()` when the map is closed.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of wasm-bindgen, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-radar/blob/main/BENCHMARKS.md).
+Nothing has been measured in a browser so far. The parallel, native scan of 1 000 perps
+takes about 3.7 ms, and here one thread has to do it
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-radar/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-radar>
-- **Docs** (guides, spec reference, cookbook): <https://radar.wickra.org>
 - **WebAssembly API page:** <https://radar.wickra.org/api/wasm>
-- **Runnable example:** [`examples/wasm/`](https://github.com/wickra-lib/wickra-radar/tree/main/examples/wasm)
-
-Wickra Radar ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Alerts as a table:** [`examples/wasm/scan.html`](https://github.com/wickra-lib/wickra-radar/blob/main/examples/wasm/scan.html)
+- **Turning messages into events:** [EVENTS.md](https://github.com/wickra-lib/wickra-radar/blob/main/docs/EVENTS.md#event-kinds)
 
 ## Security
 
