@@ -10,8 +10,8 @@ trust boundaries.
 
 ## Supported versions
 
-Security fixes land on `main` and ship in the next release. `0.2.3` is the
-first published release; no earlier version exists to support.
+Security fixes land on `main` and ship in the next release. The latest one, `0.2.3`,
+is the version that is supported.
 
 | Version | Supported |
 |---------|-----------|
@@ -39,6 +39,19 @@ buffer protocol, denial-of-service through a hostile `RadarSpec` or event stream
 binding return a corrupted or non-deterministic alert. Out of scope: incorrect
 indicator mathematics (a functional bug, not a vulnerability) and advisories in
 third-party crates that are already tracked and triaged.
+
+## Where a release comes from
+
+GitHub keeps a signed record of the workflow run behind every crate, wheel, sdist,
+NuGet package, jar and C ABI archive. Ask for it before you deploy one:
+
+```bash
+gh attestation verify <file> --repo wickra-lib/wickra-radar
+```
+
+On [Releases and supply chain](https://docs.wickra.org/Releases-and-Supply-Chain) you
+find a sample answer, the way to check an npm package or the signed tag, and what is
+allowed into the dependency tree.
 
 ## Vulnerability disclosure (VEX)
 
